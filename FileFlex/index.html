@@ -4,157 +4,308 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FileFlex Optimizer</title>
+
+  <!-- Favicons generated from existing icons/logo.jpg -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#4f80f1">
+
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="theme-light">
+
+  <!-- ── TOAST CONTAINER ── -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ── TOP BAR ── -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="/icons/logo.jpg" alt="FileFlex Optimizer logo" width="44" height="44" />
+      <img class="brand-logo" src="icons/logo.jpg" alt="FileFlex logo" width="44" height="44" />
       <div>
-        <div class="brand-title">FileFlex Optimizer</div>
-        <div class="brand-tagline">Compress, enhance, and convert files in one place.</div>
+        <div class="brand-title">FileFlex <span class="brand-accent">Optimizer</span></div>
+        <div class="brand-tagline">Compress, enhance &amp; convert files — all in-browser.</div>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="ghost" id="themeToggle" aria-label="Toggle theme">
+      <button class="ghost icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme">
         <span class="icon" aria-hidden="true">🌗</span>
         <span class="btn-label">Theme</span>
       </button>
-      <a class="ghost" href="#help" aria-label="Jump to help">?
+      <a class="ghost icon-btn" href="#help" aria-label="Jump to help section">
+        <span class="icon" aria-hidden="true">?</span>
+        <span class="btn-label">Help</span>
       </a>
     </div>
   </header>
 
+  <!-- ── MAIN LAYOUT ── -->
   <main class="layout">
-    <section class="panel">
+
+    <!-- LEFT PANEL: Controls -->
+    <section class="panel left-panel">
+
+      <!-- Upload Card -->
       <div class="card upload-card">
         <div class="upload-header">
-          <div>
-            <h1>Upload files</h1>
-            <p>Drop files here or browse. Supported: PNG, JPG, WEBP, PDF, DOCX, PPTX, audio, video.</p>
+          <div class="upload-title-group">
+            <h1>Upload Files</h1>
+            <p>Supported: JPG, PNG, WebP, GIF, BMP, TIFF, AVIF, HEIC/HEIF, PDF, DOCX, PPTX, audio, video.</p>
           </div>
-          <label class="button primary" for="fileInput">Browse files</label>
-          <input id="fileInput" type="file" multiple aria-label="Choose files" />
+          <label class="button primary" for="fileInput" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' ')this.click()">
+            <span aria-hidden="true">＋</span> Browse files
+          </label>
+          <input id="fileInput" type="file" multiple
+            accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.avif,.heic,.heif,audio/*,video/*,application/pdf,.docx,.pptx"
+            aria-label="Choose files to optimize" />
         </div>
-        <div id="dropZone" class="dropzone" tabindex="0" aria-label="Drag and drop files here">
+
+        <div id="dropZone" class="dropzone" tabindex="0"
+          role="button" aria-label="Drag and drop files here, or press Enter to browse">
           <div class="drop-inner">
-            <div class="drop-icon" aria-hidden="true">⬆</div>
-            <div class="drop-text">Drag & drop or paste files</div>
-            <div class="drop-sub">Up to 2GB per file. We process in-browser; nothing leaves your device.</div>
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="drop-text">Drag &amp; drop or paste files here</div>
+            <div class="drop-sub">Everything processes locally in your browser — nothing leaves your device.</div>
           </div>
         </div>
-        <div id="fileList" class="file-list" aria-live="polite"></div>
+
+        <!-- File List -->
+        <div id="fileList" class="file-list" role="list" aria-live="polite" aria-label="File queue">
+          <div id="emptyState" class="empty-state" hidden>
+            <span>No files yet — add some above!</span>
+          </div>
+        </div>
       </div>
 
+      <!-- Controls Card -->
       <div class="card controls">
+        <div class="controls-header">
+          <h2>Settings</h2>
+        </div>
+
+        <!-- Mode -->
         <div class="control-row">
-          <div>
+          <div class="control-label-group">
             <div class="label">Optimization mode</div>
-            <div class="sub">Choose whether to shrink or boost quality (images only support both; other types use smart gzip when shrinking).</div>
+            <div class="sub">Shrink size, boost quality, or boost size only without changing quality (supports GB/TB).</div>
           </div>
           <div class="segmented" role="group" aria-label="Optimization mode">
-            <button id="modeShrink" class="segmented-btn active" aria-pressed="true">Make smaller</button>
-            <button id="modeBoost" class="segmented-btn" aria-pressed="false">Boost quality</button>
+            <button id="modeShrink" type="button" class="segmented-btn active" aria-pressed="true">
+              <span aria-hidden="true">↓</span> Make smaller
+            </button>
+            <button id="modeBoost" type="button" class="segmented-btn" aria-pressed="false">
+              <span aria-hidden="true">↑</span> Boost quality
+            </button>
+            <button id="modeSizeOnly" type="button" class="segmented-btn" aria-pressed="false" title="Increase file size to exact target without re-encoding or changing quality">
+              <span aria-hidden="true">⚡</span> Boost size only
+            </button>
           </div>
         </div>
+
+        <!-- Output Format -->
         <div class="control-row">
-          <div>
-            <div class="label">Target size</div>
-            <div class="sub">Set a target output size. We aim to stay near it while keeping fidelity.</div>
+          <div class="control-label-group">
+            <div class="label">Image output format</div>
+            <div class="sub">Preserve original format automatically, or convert images to a specific format.</div>
           </div>
-          <div class="size-inputs">
-            <input type="range" id="sizeSlider" min="50" max="5120" value="500" step="10" aria-label="Target size in KB" />
-            <div class="size-fields">
-              <input type="number" id="sizeNumber" min="50" max="5120" value="500" aria-label="Target size numeric" />
-              <span class="unit">KB</span>
+          <select id="outputFormat" class="select-input" aria-label="Image output format">
+            <option value="auto" selected>Auto (Preserve format)</option>
+            <option value="jpeg">JPG / JPEG</option>
+            <option value="png">PNG (Lossless + Alpha)</option>
+            <option value="webp">WebP (Modern + Alpha)</option>
+            <option value="avif">AVIF (High efficiency)</option>
+            <option value="gif">GIF (Animated supported)</option>
+            <option value="bmp">BMP (Bitmap)</option>
+            <option value="tiff">TIFF</option>
+          </select>
+        </div>
+
+        <!-- PDF Action -->
+        <div class="control-row">
+          <div class="control-label-group">
+            <div class="label">PDF action</div>
+            <div class="sub">Optimize PDF file size, or convert PDF into an editable Word (.docx) with text &amp; images.</div>
+          </div>
+          <select id="pdfAction" class="select-input" aria-label="PDF processing action">
+            <option value="optimize" selected>Optimize PDF size</option>
+            <option value="to-docx">Convert PDF → Word (.docx)</option>
+          </select>
+        </div>
+
+        <!-- Target size + Unit selector -->
+        <div class="control-row control-row-stack">
+          <div class="control-top-line">
+            <div class="control-label-group">
+              <div class="label">Target file size</div>
+              <div class="sub">Choose a unit (KB, MB, GB, TB) and set a target from 1 to 1024.</div>
+            </div>
+            <div class="segmented unit-segmented" id="unitSelector" role="group" aria-label="File size unit">
+              <button type="button" class="segmented-btn active" data-unit="KB" aria-pressed="true">KB</button>
+              <button type="button" class="segmented-btn" data-unit="MB" aria-pressed="false">MB</button>
+              <button type="button" class="segmented-btn" data-unit="GB" aria-pressed="false">GB</button>
+              <button type="button" class="segmented-btn" data-unit="TB" aria-pressed="false">TB</button>
             </div>
           </div>
+
+          <div class="size-controls-wrap">
+            <div class="size-inputs">
+              <input type="range" id="sizeSlider" min="1" max="1024" value="500" step="1"
+                aria-label="Target size slider (1 to 1024)" />
+              <div class="size-fields" id="sizeFieldWrap">
+                <input type="number" id="sizeNumber" min="1" max="1024" value="500" step="any"
+                  placeholder="1–1024" aria-label="Enter desired target size" />
+                <span class="unit" id="sizeUnitBadge" aria-live="polite">KB</span>
+              </div>
+            </div>
+            <div class="size-feedback-row">
+              <span id="targetSummary" class="target-summary" aria-live="polite">Target: 500 KB (512,000 bytes)</span>
+              <span id="sizeError" class="size-error" role="alert" hidden></span>
+            </div>
+            <div id="sizeWarning" class="size-warning" hidden></div>
+          </div>
         </div>
-        <div class="control-row actions">
+
+        <!-- Actions -->
+        <div class="control-row actions-row">
           <div class="action-buttons">
-            <button id="processBtn" class="button primary">Process files</button>
-            <button id="resetBtn" class="ghost">Reset</button>
+            <button id="processBtn" type="button" class="button primary">
+              <span class="btn-icon" aria-hidden="true">⚡</span> Process files
+            </button>
+            <button id="resetBtn" type="button" class="ghost" aria-label="Reset and clear all files">
+              <span class="btn-icon" aria-hidden="true">↺</span> Reset
+            </button>
           </div>
-          <div class="download-group">
-            <button id="downloadBtn" class="button" disabled>Download processed</button>
-          </div>
+          <button id="downloadBtn" type="button" class="button accent" disabled aria-label="Download all processed files">
+            <span class="btn-icon" aria-hidden="true">⬇</span> Download all
+          </button>
         </div>
-        <div class="progress" aria-live="polite">
-          <div id="progressBar" class="progress-bar"></div>
-          <div id="progressText" class="progress-text">Waiting to start</div>
+
+        <!-- Progress -->
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
+          <div id="progressText" class="progress-text">Waiting to start…</div>
         </div>
       </div>
 
-      <div class="card stats" id="statsCard" hidden>
-        <div class="stat">
-          <div class="stat-label">Original total</div>
-          <div class="stat-value" id="originalTotal">0 KB</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Processed total</div>
-          <div class="stat-value" id="processedTotal">0 KB</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Change</div>
-          <div class="stat-value" id="changeValue">0%</div>
+      <!-- Stats Card (hidden until files are processed) -->
+      <div class="card stats" id="statsCard" hidden aria-label="Processing statistics">
+        <div class="stats-header"><h3>Summary</h3></div>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-label">Original total</div>
+            <div class="stat-value" id="originalTotal">0 B</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Processed total</div>
+            <div class="stat-value" id="processedTotal">0 B</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Size change</div>
+            <div class="stat-value" id="changeValue">0%</div>
+          </div>
         </div>
       </div>
+
     </section>
 
-    <section class="panel preview-panel">
+    <!-- RIGHT PANEL: Preview + Help -->
+    <section class="panel right-panel">
+
+      <!-- Preview Card -->
       <div class="card preview-card">
         <div class="preview-header">
           <div>
             <h2>Preview</h2>
-            <p>See how your file looks before and after.</p>
+            <p>Compare original vs processed output.</p>
           </div>
-          <div class="badge" id="fileBadge">No file</div>
+          <div class="badge" id="fileBadge" title="">No file selected</div>
         </div>
         <div class="preview-grid">
           <div class="preview-tile">
-            <div class="tile-header">Original</div>
+            <div class="tile-header">
+              <span class="tile-label">Original</span>
+            </div>
             <div id="originalPreview" class="preview-box">
-              <div class="placeholder">No file yet</div>
+              <div class="placeholder"><span>No file yet</span></div>
             </div>
             <div class="meta" id="originalMeta">—</div>
           </div>
           <div class="preview-tile">
-            <div class="tile-header">Processed</div>
+            <div class="tile-header">
+              <span class="tile-label">Processed</span>
+            </div>
             <div id="processedPreview" class="preview-box">
-              <div class="placeholder">Process to view</div>
+              <div class="placeholder"><span>Process to view</span></div>
             </div>
             <div class="meta" id="processedMeta">—</div>
           </div>
         </div>
       </div>
 
+      <!-- Help Card -->
       <div class="card help" id="help">
         <h3>How it works</h3>
         <ol>
-          <li>Select or drop files. Images are optimized via canvas. Other files use browser gzip for size-down; original type is retained when boosting.</li>
-          <li>Choose your target size in KB and mode.</li>
-          <li>Click Process to optimize. Download the processed bundle or individual files from the list.</li>
+          <li>
+            <strong>Add files</strong> — drag &amp; drop, paste from clipboard, or click <em>Browse files</em>.
+          </li>
+          <li>
+            <strong>Choose mode, format &amp; target size</strong> — pick <em>KB, MB, GB, or TB</em>, set a value from 1 to 1024 via slider or keyboard, and select <em>Make smaller</em> or <em>Boost quality</em>.
+          </li>
+          <li>
+            <strong>Process</strong> — images are decoded and re-encoded in their native format (including animated GIF, TIFF, BMP, PNG, JPG, WebP, AVIF, and HEIC/HEIF). Other files use browser-native gzip compression.
+          </li>
+          <li>
+            <strong>Download</strong> — grab individual files from the list or use <em>Download all</em> to save everything.
+          </li>
         </ol>
-        <p class="note">Processing happens locally in your browser. For heavy audio/video transcoding, a server-side encoder is recommended.</p>
+        <p class="note">
+          🔒 Everything runs locally in your browser. No files are uploaded to any server.
+          For heavy audio/video transcoding or multi-GB output generation, a server-side encoder is recommended.
+        </p>
       </div>
+
     </section>
   </main>
 
+  <!-- ── FILE ROW TEMPLATE ── -->
   <template id="fileRowTemplate">
-    <div class="file-row">
-      <div class="file-thumb" data-type></div>
+    <div class="file-row" role="listitem">
+      <div class="file-thumb" data-type aria-hidden="true"></div>
       <div class="file-info">
         <div class="file-name" data-name></div>
         <div class="file-meta" data-meta></div>
       </div>
       <div class="file-actions">
-        <span class="file-status" data-status>Waiting</span>
-        <button class="ghost mini danger" data-cancel aria-label="Remove file">✖</button>
-        <button class="ghost mini" data-download disabled aria-label="Download file">⬇</button>
+        <span class="file-status" data-status aria-live="polite">Waiting</span>
+        <button type="button" class="icon-action danger" data-cancel aria-label="Remove file" title="Remove file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button type="button" class="icon-action" data-download disabled aria-label="Download file" title="Download processed file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
       </div>
     </div>
   </template>
 
-  <script src="script.js"></script>
+  <!-- Local vendor codecs (no external CDN dependency) -->
+  <script src="vendor/omggif.js" defer></script>
+  <script src="vendor/UTIF.js" defer></script>
+  <script src="vendor/heic2any.min.js" defer></script>
+  <script src="vendor/jszip.min.js" defer></script>
+  <script src="vendor/pdf-lib.min.js" defer></script>
+  <script src="vendor/pdf.min.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
